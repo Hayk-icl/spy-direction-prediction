@@ -9,7 +9,6 @@ sorted_data.columns.name = None
 
 #print(sorted_data.head())
 
-""""
 import matplotlib.pyplot as plt
 
 plt.figure(figsize=(8, 5))
@@ -17,10 +16,7 @@ plt.plot(sorted_data.index, sorted_data["Close"])
 plt.title("SPY Close Price")
 plt.xlabel("Date")
 plt.ylabel("Price ($)")
-plt.legend()
 plt.show()
-
-"""
 
 #FEATURES
 
@@ -71,37 +67,39 @@ scaler = StandardScaler()
 X_train_scaled = scaler.fit_transform(X_train)
 X_test_scaled = scaler.transform(X_test)
 
-"""
+from sklearn.metrics import accuracy_score
+from sklearn.model_selection import TimeSeriesSplit, cross_val_score
+
+tscv = TimeSeriesSplit(n_splits=5)
+
+print(y_test.value_counts(normalize=True))
+
 #linear Model
 from sklearn.linear_model import LogisticRegression
 
-model = LogisticRegression()
-model.fit(X_train_scaled,y_train)
-predictions = model.predict(X_test_scaled)
+model_lr = LogisticRegression()
+model_lr.fit(X_train_scaled, y_train)
+predictions_lr = model_lr.predict(X_test_scaled)
 
-"""
+print("\nLogistic Regression")
+print("Accuracy: ", accuracy_score(y_test, predictions_lr))
+print(pd.Series(predictions_lr).value_counts())
+
+scores_lr = cross_val_score(model_lr, X, y, cv=tscv, scoring="accuracy")
+print(scores_lr)
+print("Mean:", scores_lr.mean())
 
 #Better Model
 from xgboost import XGBClassifier
 
-model = XGBClassifier()
-model.fit(X_train, y_train)
-predictions = model.predict(X_test)
+model_xgb = XGBClassifier()
+model_xgb.fit(X_train, y_train)
+predictions_xgb = model_xgb.predict(X_test)
 
+print("\nXGBoost")
+print("Accuracy: ", accuracy_score(y_test, predictions_xgb))
+print(pd.Series(predictions_xgb).value_counts())
 
-#Testing Accuracy
-from sklearn.metrics import accuracy_score
-
-accuracy = accuracy_score(y_test , predictions)
-
-print(y_test.value_counts(normalize=True))
-print("Accuracy: ", accuracy)
-print(pd.Series(predictions).value_counts())
-
-from sklearn.model_selection import TimeSeriesSplit
-from sklearn.model_selection import cross_val_score
-
-tscv = TimeSeriesSplit(n_splits=5)
-scores = cross_val_score(model, X, y, cv=tscv, scoring="accuracy")
-print(scores)
-print("Mean:", scores.mean())
+scores_xgb = cross_val_score(model_xgb, X, y, cv=tscv, scoring="accuracy")
+print(scores_xgb)
+print("Mean:", scores_xgb.mean())
